@@ -59,9 +59,13 @@ api.interceptors.request.use(
  */
 let refreshInFlight: Promise<string | null> | null = null;
 
-const isAdminRequest = (url?: string): boolean => {
-  if (!url) return false;
-  return url.includes("/admin") || url.includes("/auth/admin");
+// Keyed on who is signed in, not the URL: admins also call /sellers, /upload, etc.
+const isAdminSession = (): boolean => {
+  try {
+    return JSON.parse(localStorage.getItem("userData") || "null")?.userType === "Admin";
+  } catch {
+    return false;
+  }
 };
 
 async function refreshAccessToken(): Promise<string | null> {
@@ -128,13 +132,13 @@ api.interceptors.response.use(
       const original = error.config || {};
       const isAuthEndpointEarly = original.url?.includes("/auth/");
 
-      // One silent refresh attempt per request, for admin endpoints only.
+      // One silent refresh attempt per request, for admin sessions only.
       // `_retried` stops an infinite loop if the renewed token is also
       // rejected.
       if (
         !original._retried &&
         !isAuthEndpointEarly &&
-        isAdminRequest(original.url) &&
+        isAdminSession() &&
         localStorage.getItem("authToken")
       ) {
         original._retried = true;

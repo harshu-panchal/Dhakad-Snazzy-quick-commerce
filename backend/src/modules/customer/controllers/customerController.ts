@@ -18,7 +18,7 @@ export const getWallet = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.userId;
 
   if (!userId || (req as any).user?.userType !== "Customer") {
-    return res.status(401).json({
+    return res.status(403).json({
       success: false,
       message: "Unauthorized or not a customer",
     });
@@ -74,7 +74,7 @@ export const getProfile = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.userId;
 
   if (!userId || (req as any).user?.userType !== "Customer") {
-    return res.status(401).json({
+    return res.status(403).json({
       success: false,
       message: "Unauthorized or not a customer",
     });
@@ -128,7 +128,7 @@ export const updateProfile = asyncHandler(
 
 
     if (!userId || (req as any).user?.userType !== "Customer") {
-      return res.status(401).json({
+      return res.status(403).json({
         success: false,
         message: "Unauthorized or not a customer",
       });
@@ -242,7 +242,7 @@ export const updateLocation = asyncHandler(
     const { latitude, longitude, address, city, state, pincode } = req.body;
 
     if (!userId || (req as any).user?.userType !== "Customer") {
-      return res.status(401).json({
+      return res.status(403).json({
         success: false,
         message: "Unauthorized or not a customer",
       });
@@ -298,7 +298,7 @@ export const getLocation = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.userId;
 
   if (!userId || (req as any).user?.userType !== "Customer") {
-    return res.status(401).json({
+    return res.status(403).json({
       success: false,
       message: "Unauthorized or not a customer",
     });
