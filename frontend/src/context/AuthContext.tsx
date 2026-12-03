@@ -273,10 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("adminCityScope", JSON.stringify(newCityScope));
     }
 
-    // Customer browser permission is requested only from the explicit Account
-    // setting. Operational seller/delivery/admin apps retain login registration.
-    const userType = inferredUserType;
-    if (userType !== "Customer" || (typeof Notification !== "undefined" && Notification.permission === "granted")) import("../services/pushNotificationService").then(({ registerFCMToken }) => {
+    import("../services/pushNotificationService").then(({ registerFCMToken }) => {
       registerFCMToken(true)
         .then(() => {
           // Send test notification after successful token registration
