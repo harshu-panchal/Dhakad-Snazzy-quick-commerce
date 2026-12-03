@@ -5,8 +5,11 @@ import {
     getMyReels,
     getReelEarnings,
     deleteReel as apiDeleteReel,
+    shareReel as apiShareReel,
+    type Reel,
 } from '../../services/api/customerReelService';
 import ReelBenefits from './components/ReelBenefits';
+import { shareReelLink } from '../../utils/reelShare';
 
 interface MyReel {
     _id: string;
@@ -50,6 +53,15 @@ export default function MyReels() {
         load();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const handleShare = async (reel: MyReel) => {
+        const shared = await shareReelLink(reel as unknown as Reel, showToast);
+        if (!shared) return;
+        setReels((prev) =>
+            prev.map((r) => (r._id === reel._id ? { ...r, sharesCount: r.sharesCount + 1 } : r)),
+        );
+        apiShareReel(reel._id).catch(() => {});
+    };
 
     const handleDelete = async (id: string) => {
         if (!window.confirm('Delete this reel? This cannot be undone.')) return;
@@ -123,7 +135,8 @@ export default function MyReels() {
                     {reels.map((reel) => (
                         <div
                             key={reel._id}
-                            className="relative rounded-xl overflow-hidden bg-black aspect-[9/16] group"
+                            onClick={() => navigate(`/reels/${reel._id}`)}
+                            className="relative rounded-xl overflow-hidden bg-black aspect-[9/16] group cursor-pointer"
                         >
                             {reel.thumbnailUrl ? (
                                 <img src={reel.thumbnailUrl} alt="" className="h-full w-full object-cover" />
@@ -136,7 +149,17 @@ export default function MyReels() {
                                 </div>
                             )}
                             <button
-                                onClick={() => handleDelete(reel._id)}
+                                onClick={(e) => { e.stopPropagation(); handleShare(reel); }}
+                                className="absolute top-2 right-11 h-7 w-7 rounded-full bg-black/50 text-white flex items-center justify-center"
+                                aria-label="Share reel"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                                    <path d="M8.6 10.5l6.8-3.9M8.6 13.5l6.8 3.9" />
+                                </svg>
+                            </button>
+                            <button
+                                onClick={(e) => { e.stopPropagation(); handleDelete(reel._id); }}
                                 className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/50 text-white flex items-center justify-center"
                                 aria-label="Delete reel"
                             >
