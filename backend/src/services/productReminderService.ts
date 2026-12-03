@@ -302,15 +302,16 @@ export async function scheduleDueInterestReminders(limit = 50) {
   }
 }
 
-let reminderWorkerRunning = false;
+const REMINDER_WORKER_STALE_LOCK_MS = 10 * 60 * 1000;
+let reminderWorkerStartedAt: number | null = null;
 export async function runProductReminderWorker() {
-  if (reminderWorkerRunning) return;
-  reminderWorkerRunning = true;
+  if (reminderWorkerStartedAt && Date.now() - reminderWorkerStartedAt < REMINDER_WORKER_STALE_LOCK_MS) return;
+  reminderWorkerStartedAt = Date.now();
   try {
     await scheduleDueInterestReminders(Number(process.env.REMINDER_SCHEDULE_BATCH_SIZE) || 50);
     await processQueuedReminderCampaigns(Number(process.env.REMINDER_SEND_BATCH_SIZE) || 50);
   } finally {
-    reminderWorkerRunning = false;
+    reminderWorkerStartedAt = null;
   }
 }
 
